@@ -1,0 +1,79 @@
+{
+  "name": "proofwait-extension",
+  "displayName": "Proofwait",
+  "description": "Get paid in USDC for the seconds your AI thinks. One sponsored, on-topic line in your status bar while the model works — attested on Sui, split 50/50. It never reads your code or prompts.",
+  "version": "0.2.3",
+  "private": true,
+  "publisher": "proofwait",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "icon": "icon.png",
+  "homepage": "https://proofwait.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Neo-Gar/proofwait-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Neo-Gar/proofwait-extension/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "proofwait.authorize",
+        "title": "Proofwait: Authorize"
+      },
+      {
+        "command": "proofwait.openAd",
+        "title": "Proofwait: Open Sponsored Link"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "proofwait.authorize", "when": "false" },
+        { "command": "proofwait.openAd", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "Proofwait",
+      "properties": {
+        "proofwait.port": {
+          "type": "number",
+          "default": 7777,
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "Preferred loopback port for the local hook bridge (127.0.0.1 only). If it's already taken (another Cursor window), the next free port is used automatically and published to ~/.proofwait/bridges so the hook still reaches this window. Changing it requires a window reload."
+        },
+        "proofwait.secret": {
+          "type": "string",
+          "default": "proofwait-dev-secret",
+          "description": "Optional override for the LOCAL hook bridge secret (127.0.0.1). Leave it as-is and the extension generates a unique random secret per install (kept in the editor's SecretStorage) — you do not need to set this. The Claude Code hook reads the active secret from ~/.proofwait/bridges so other local processes can't trigger the status bar. It never leaves your machine and is unrelated to the backend."
+        },
+        "proofwait.backendUrl": {
+          "type": "string",
+          "default": "https://api.proofwait.com",
+          "description": "Proofwait backend base URL. The extension POSTs an impression attestation here when the assistant finishes. Defaults to the hosted backend; point it at http://127.0.0.1:8788 for local development."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "check-types": "tsc --noEmit -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "5.9.2"
+  }
+}

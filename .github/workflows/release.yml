@@ -1,0 +1,41 @@
+name: Release
+
+# Build the VSIX and publish it (plus the hook) as GitHub Release assets when a
+# version tag is pushed. The Proofwait installer downloads these from the
+# repository's "latest release", so a tag is all it takes to ship an update:
+#
+#   git tag v0.2.4 && git push origin v0.2.4
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # required to create the release and upload assets
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install & compile
+        run: |
+          bun install --frozen-lockfile
+          bun run compile
+
+      - name: Package VSIX
+        run: bunx @vscode/vsce package --no-dependencies -o proofwait.vsix
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          # Asset names must stay exactly these — the installer fetches
+          # releases/latest/download/proofwait.vsix and /proofwait-notify.sh.
+          files: |
+            proofwait.vsix
+            hooks/proofwait-notify.sh
